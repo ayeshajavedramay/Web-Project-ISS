@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Admin_navbar from "./Admin_navbar";
 import Footer from "./Footer";
 import { Container, Card, Form, Button, Row, Col } from 'react-bootstrap';
+import axios from 'axios';
 
 function Update_product() {
   const [formData, setFormData] = useState({
@@ -15,10 +16,17 @@ function Update_product() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Updating Product:", formData);
-    alert(`Product ID ${formData.productId} updated successfully!`);
+    try {
+      // Send formData directly (no complex payload wrapping or parsing)
+      await axios.post('https://iss.site.je/Database/updateproduct_process.php', formData);
+      alert(`Product ID ${formData.productId} updated successfully!`);
+      setFormData({ productId: "", price: "", stock: "" });
+    } catch (error) {
+      console.error(error);
+      alert("Failed to update product.");
+    }
   };
 
   return (

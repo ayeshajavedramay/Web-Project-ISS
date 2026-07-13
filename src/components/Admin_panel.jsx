@@ -1,43 +1,57 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Table, Button, Form } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import Admin_navbar from "./Admin_navbar";
-import helmetImg from '../assets/images/safety_helmet.png';
-import bootsImg from '../assets/images/safety_boots.png';
-import vestImg from '../assets/images/reflective_vest.png';
-import harnessImg from '../assets/images/safety_harness.png';
-import gogglesImg from '../assets/images/safety_goggles.png';
-import glovesImg from '../assets/images/safety_gloves.png';
 import aboutImg from '../assets/images/about_image.png';
+import axios from 'axios';
 
 function Admin_panel() {
-  const [products, setProducts] = useState([
-    { id: 1, name: "Industrial Safety Helmet", category: "Head Protection", price: "Rs. 2,500", stock: 150, img: helmetImg },
-    { id: 2, name: "Steel Toe Safety Boots", category: "Foot Protection", price: "Rs. 8,500", stock: 85, img: bootsImg },
-    { id: 3, name: "High-Vis Reflective Vest", category: "Body Protection", price: "Rs. 1,200", stock: 300, img: vestImg },
-    { id: 4, name: "Full Body Harness", category: "Fall Protection", price: "Rs. 12,000", stock: 40, img: harnessImg },
-    { id: 5, name: "Safety Goggles", category: "Eye Protection", price: "Rs. 800", stock: 200, img: gogglesImg },
-    { id: 6, name: "Cut Resistant Gloves", category: "Hand Protection", price: "Rs. 1,500", stock: 500, img: glovesImg }
-  ]);
-
+  const [products, setProducts] = useState([]);
   const [newProduct, setNewProduct] = useState({ name: "", category: "", price: "", stock: "" });
+
+  // Fetch products from database
+  const showRecords = async () => {
+    try {
+      const response = await axios.post('https://iss.site.je/Database/fetch_product.php');
+      setProducts(response.data);
+    } catch (error) {
+      console.error("Error fetching records:", error);
+    }
+  };
+
+  useEffect(() => {
+    document.title = "Admin Panel";
+    showRecords();
+  }, []);
 
   const handleAddChange = (e) => {
     setNewProduct({ ...newProduct, [e.target.name]: e.target.value });
   };
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
-    const newId = products.length > 0 ? products[products.length - 1].id + 1 : 1;
-    setProducts([...products, { ...newProduct, id: newId, img: aboutImg }]);
-    alert("Product added successfully to state!");
-    setNewProduct({ name: "", category: "", price: "", stock: "" });
+    try {
+      // Pass newProduct directly to axios POST (without creating a custom payload object)
+      await axios.post('https://iss.site.je/Database/addproduct_process.php', newProduct);
+      alert("Product added successfully!");
+      setNewProduct({ name: "", category: "", price: "", stock: "" });
+      showRecords(); // Refresh products list from database
+    } catch (error) {
+      console.error("Error adding product:", error);
+      alert("Failed to add product.");
+    }
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this product?")) {
-      setProducts(products.filter(p => p.id !== id));
-      alert("Product deleted from state!");
+      try {
+        await axios.post('https://iss.site.je/Database/deleteproduct_process.php', { id: id });
+        alert("Product deleted successfully!");
+        showRecords(); // Refresh products list from database
+      } catch (error) {
+        console.error("Error deleting product:", error);
+        alert("Failed to delete product.");
+      }
     }
   };
 
@@ -45,7 +59,7 @@ function Admin_panel() {
     <div className="d-flex flex-column min-vh-100" style={{ backgroundColor: 'var(--bg-dark)' }}>
       <Admin_navbar />
       <Container fluid className="flex-grow-1 p-4 fade-in-up">
-        
+
         {/* Dashboard Stats */}
         <Row className="mb-4">
           <Col md={3}>
@@ -108,13 +122,13 @@ function Admin_panel() {
                     {products.map(product => (
                       <tr key={product.id} className="border-secondary">
                         <td className="ps-4 py-3">
-                          <img src={product.img} alt={product.name} style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)' }} />
+                          <img src={product.img || aboutImg} alt={product.name} style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)' }} />
                         </td>
                         <td className="fw-bold text-white">{product.name}</td>
                         <td className="text-white-50">{product.category}</td>
                         <td className="text-warning fw-bold">{product.price}</td>
                         <td>
-                          <span className={`badge ${product.stock < 50 ? 'bg-danger' : 'bg-success'} rounded-pill`}>{product.stock} units</span>
+                          <span className={`badge ${parseInt(product.stock, 10) < 50 ? 'bg-danger' : 'bg-success'} rounded-pill`}>{product.stock} units</span>
                         </td>
                         <td className="text-center">
                           <Button as={Link} to="/update" variant="outline-light" size="sm" className="me-2 px-3 rounded-pill">Edit</Button>

@@ -1,17 +1,18 @@
-import { Container, Row, Col, Card, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import HomeAbout from './HomeAbout';
 import WhyChooseUs from './WhyChooseUs';
 import Testimonials from './Testimonials';
 import heroBg1 from '../assets/images/hero_bg_1.png';
 import heroBg2 from '../assets/images/hero_bg_2.png';
 import heroBg3 from '../assets/images/hero_bg_3.png';
-import helmetImg from '../assets/images/safety_helmet.png';
-import bootsImg from '../assets/images/safety_boots.png';
-import vestImg from '../assets/images/reflective_vest.png';
+import aboutImg from '../assets/images/about_image.png';
+import { CartContext } from './CartContext';
+import { ProductContext } from './ProductContext';
 
 function User_main() {
+  const { addToCart } = useContext(CartContext);
+  const { products } = useContext(ProductContext);
   const [bgIndex, setBgIndex] = useState(0);
   const heroBackgrounds = [
     heroBg1,
@@ -26,35 +27,14 @@ function User_main() {
     return () => clearInterval(interval);
   }, []);
 
-  const featuredProducts = [
-    {
-      id: 1,
-      name: "Industrial Safety Helmet",
-      description: "High-density polyethylene shell with 4-point suspension for maximum impact protection.",
-      price: "Rs. 2,500",
-      img: helmetImg
-    },
-    {
-      id: 2,
-      name: "Steel Toe Safety Boots",
-      description: "Slip-resistant, oil-resistant construction boots with reinforced steel toe caps.",
-      price: "Rs. 8,500",
-      img: bootsImg
-    },
-    {
-      id: 3,
-      name: "High-Vis Reflective Vest",
-      description: "ANSI Class 2 compliant high-visibility yellow vest with reflective silver strips.",
-      price: "Rs. 1,200",
-      img: vestImg
-    }
-  ];
+  // Display the first 3 products from the database as featured products
+  const featuredProducts = products.slice(0, 3);
 
   return (
     <div>
       {/* Hero Section */}
       <div 
-        className="text-white text-center py-5 d-flex align-items-center justify-content-center position-relative" 
+        className="hero-section text-white text-center py-5 d-flex align-items-center justify-content-center position-relative" 
         style={{ 
           minHeight: '85vh',
           backgroundImage: `url(${heroBackgrounds[bgIndex]})`,
@@ -66,21 +46,21 @@ function User_main() {
       >
         <div className="position-absolute top-0 start-0 w-100 h-100" style={{ background: 'radial-gradient(circle, rgba(252,163,17,0.1) 0%, rgba(10,14,23,0.8) 100%)' }}></div>
         
-        <Container className="position-relative fade-in-up" style={{ zIndex: 1 }}>
+        <div className="container position-relative fade-in-up" style={{ zIndex: 1 }}>
           <span className="badge bg-warning text-dark px-3 py-2 mb-4 rounded-pill fw-bold text-uppercase tracking-widest">Premium Safety Gear</span>
           <h1 className="display-2 fw-bolder mb-4 text-white">Protect What Matters</h1>
           <p className="lead mb-5 fs-4 mx-auto opacity-75" style={{ maxWidth: '800px' }}>
             International Safety Solution (ISS) provides top-grade, industrial-tested Personal Protective Equipment (PPE) for demanding construction sites.
           </p>
           <div className="fade-in-up delay-1">
-            <Button as={Link} to="/shopping" variant="warning" size="lg" className="me-3 px-5 py-3 fw-bold rounded-pill text-dark shadow-lg">
+            <Link to="/shopping" className="btn btn-warning btn-lg me-3 px-5 py-3 fw-bold rounded-pill text-dark shadow-lg">
               Explore Catalog <i className="ms-2">→</i>
-            </Button>
-            <Button as={Link} to="/about" variant="outline-light" size="lg" className="px-5 py-3 fw-bold rounded-pill" style={{ border: '2px solid rgba(255,255,255,0.2)' }}>
+            </Link>
+            <Link to="/about" className="btn btn-outline-light btn-lg px-5 py-3 fw-bold rounded-pill" style={{ border: '2px solid rgba(255,255,255,0.2)' }}>
               Learn More
-            </Button>
+            </Link>
           </div>
-        </Container>
+        </div>
       </div>
 
       <HomeAbout />
@@ -88,34 +68,38 @@ function User_main() {
 
       {/* Featured Products */}
       <div className="py-5" style={{ backgroundColor: 'var(--bg-dark)' }}>
-        <Container className="py-5">
+        <div className="container py-5">
           <div className="text-center mb-5 fade-in-up delay-2">
             <h2 className="display-4 fw-bold text-white mb-3">Top Rated Equipment</h2>
             <div className="mx-auto" style={{ height: '4px', width: '60px', backgroundColor: 'var(--primary-color)', borderRadius: '2px' }}></div>
           </div>
           
-          <Row>
+          <div className="row">
             {featuredProducts.map((product, idx) => (
-              <Col md={4} className={`mb-4 fade-in-up delay-${(idx % 3) + 1}`} key={product.id}>
-                <Card className="h-100 product-card rounded-4 overflow-hidden">
+              <div className={`col-md-4 mb-4 fade-in-up delay-${(idx % 3) + 1}`} key={product.id}>
+                <div className="card h-100 product-card rounded-4 overflow-hidden">
                   <div className="product-img-wrapper" style={{ height: '250px' }}>
-                    <Card.Img variant="top" src={product.img} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
+                    <img src={product.img || aboutImg} alt={product.name} className="card-img-top" style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
                   </div>
-                  <Card.Body className="p-4 d-flex flex-column" style={{ background: '#1a2639' }}>
-                    <Card.Title className="fw-bold fs-4 mb-2 text-white">{product.name}</Card.Title>
+                  <div className="card-body p-4 d-flex flex-column">
+                    <h5 className="card-title fw-bold fs-4 mb-2 text-white">{product.name}</h5>
                     <h5 className="text-warning fw-bold mb-3">{product.price}</h5>
-                    <Card.Text className="text-white-50 flex-grow-1">
+                    <p className="card-text text-white-50 flex-grow-1">
                       {product.description}
-                    </Card.Text>
-                    <Button as={Link} to="/shopping" variant="outline-warning" className="w-100 rounded-pill mt-3 fw-bold">
+                    </p>
+                    <button 
+                      type="button"
+                      onClick={() => { addToCart(product); alert(`${product.name} added to cart!`); }}
+                      className="btn btn-outline-warning w-100 rounded-pill mt-3 fw-bold"
+                    >
                       Add to Cart
-                    </Button>
-                  </Card.Body>
-                </Card>
-              </Col>
+                    </button>
+                  </div>
+                </div>
+              </div>
             ))}
-          </Row>
-        </Container>
+          </div>
+        </div>
       </div>
 
       <Testimonials />

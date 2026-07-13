@@ -1,25 +1,27 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import Container from 'react-bootstrap/Container';
-import Nav from 'react-bootstrap/Nav';
-import Navbar from 'react-bootstrap/Navbar';
 
 function Navigation() {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
-    <Navbar expand="lg" className="bg-primary navbar-dark shadow-sm py-3">
-      <Container>
-        <Navbar.Brand as={Link} to="/" className="fw-bold">
+    <nav className="navbar navbar-expand-lg bg-primary navbar-dark shadow-sm py-3">
+      <div className="container">
+        <Link to="/" className="navbar-brand fw-bold">
           International Safety Solution
-        </Navbar.Brand>
-        <Navbar.Toggle aria-controls="basic-navbar-nav" />
-        <Navbar.Collapse id="basic-navbar-nav">
-          <Nav className="ms-auto">
-            <Nav.Link as={Link} to="/">Home</Nav.Link>
-            <Nav.Link as={Link} to="/courses">Training Courses</Nav.Link>
-            <Nav.Link as={Link} to="/admin" className="btn btn-light text-primary ms-3 px-4 fw-bold rounded-pill">Admin Login</Nav.Link>
-          </Nav>
-        </Navbar.Collapse>
-      </Container>
-    </Navbar>
+        </Link>
+        <button className="navbar-toggler" type="button" onClick={() => setIsOpen(!isOpen)} aria-label="Toggle navigation">
+          <span className="navbar-toggler-icon"></span>
+        </button>
+        <div className={`collapse navbar-collapse ${isOpen ? 'show' : ''}`} id="basic-navbar-nav">
+          <div className="navbar-nav ms-auto align-items-center">
+            <Link to="/" className="nav-link">Home</Link>
+            <Link to="/courses" className="nav-link">Training Courses</Link>
+            <Link to="/admin" className="btn btn-light text-primary ms-lg-3 px-4 fw-bold rounded-pill text-decoration-none">Admin Login</Link>
+          </div>
+        </div>
+      </div>
+    </nav>
   );
 }
 

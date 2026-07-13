@@ -2,15 +2,26 @@ import { useState } from 'react';
 import Admin_navbar from "./Admin_navbar";
 import Footer from "./Footer";
 import { Container, Card, Form, Button, Row, Col } from 'react-bootstrap';
+import axios from 'axios';
 
 function Delete_product() {
   const [productId, setProductId] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleChange = (e) => {
+    setProductId(e.target.value);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Deleting Product ID:", productId);
-    alert(`Product ID ${productId} deleted successfully!`);
-    setProductId("");
+    try {
+      // Send the post request directly
+      await axios.post('https://iss.site.je/Database/deleteproduct_process.php', { id: productId });
+      alert(`Product ID ${productId} deleted successfully!`);
+      setProductId("");
+    } catch (error) {
+      console.error(error);
+      alert("Failed to delete product.");
+    }
   };
 
   return (
@@ -25,12 +36,12 @@ function Delete_product() {
                 <Form onSubmit={handleSubmit}>
                   <Form.Group className="mb-4">
                     <Form.Label className="fw-bold">Product ID to Delete</Form.Label>
-                    <Form.Control 
-                      type="number" 
-                      placeholder="Enter Product ID" 
-                      value={productId} 
-                      onChange={(e) => setProductId(e.target.value)} 
-                      required 
+                    <Form.Control
+                      type="number"
+                      placeholder="Enter Product ID"
+                      value={productId}
+                      onChange={handleChange}
+                      required
                     />
                     <Form.Text className="text-muted">
                       Warning: This action cannot be undone.

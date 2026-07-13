@@ -1,29 +1,52 @@
-import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import Navbar from "./Navbar";
 import Footer from "./Footer";
-import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useEffect, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AuthContext } from './AuthContext';
 
+const loginSchema = z.object({
+  email: z.string({
+    required_error: "Email is required",
+  }).email("Please enter a valid email address"),
+
+  password: z.string({
+    required_error: "Password is required",
+  }).min(6, "Password must be at least 6 characters"),
+});
 function Login() {
-  const [formData, setFormData] = useState({ email: "", password: "" });
+  const { login } = useContext(AuthContext);
+  const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
+  useEffect(() => {
+    document.title = "Login";
+  }, []);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log("Login submitted:", formData);
-    alert("Login successful! Check console for state.");
-  };
+  const { register, handleSubmit, formState: { errors } } = useForm({
+    resolver: zodResolver(loginSchema)
+  });
+
+  function submit(data) {
+    const result = login(data.email, data.password);
+    if (result.success) {
+      alert(`Logged in successfully as ${result.role === 'admin' ? 'Admin' : 'Customer'}!`);
+      if (result.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/shopping");
+      }
+    }
+  }
 
   return (
     <div className="d-flex flex-column min-vh-100" style={{ backgroundColor: 'var(--bg-dark)' }}>
       <Navbar />
-      <Container className="flex-grow-1 d-flex align-items-center justify-content-center py-5 fade-in-up">
-        <Row className="w-100 justify-content-center">
-          <Col md={6} lg={5}>
-            <Card className="glass-card rounded-4 overflow-hidden border-0">
+      <div className="container flex-grow-1 d-flex align-items-center justify-content-center py-5 fade-in-up">
+        <div className="row w-100 justify-content-center">
+          <div className="col-md-6 col-lg-5">
+            <div className="card glass-card rounded-4 overflow-hidden border-0">
               <div className="text-center py-5 px-4 pb-0">
                 <div className="mx-auto mb-3 bg-warning rounded-circle d-flex align-items-center justify-content-center" style={{ width: '60px', height: '60px' }}>
                   <i className="fs-3 text-dark">🔐</i>
@@ -31,46 +54,40 @@ function Login() {
                 <h3 className="fw-bolder m-0 text-white">Welcome Back</h3>
                 <p className="mt-2 mb-0 text-white-50">Login to your ISS Account</p>
               </div>
-              <Card.Body className="p-5">
-                <Form onSubmit={handleSubmit}>
-                  <Form.Group className="mb-4">
-                    <Form.Label className="fw-bold text-white-50 small text-uppercase tracking-wider">Email Address</Form.Label>
-                    <Form.Control 
-                      type="email" 
-                      name="email"
+              <div className="card-body p-5">
+                <form onSubmit={handleSubmit(submit)}>
+                  <div className="mb-4">
+                    <label className="form-label fw-bold text-white-50 small text-uppercase tracking-wider">Email Address</label>
+                    <input
+                      type="email"
                       placeholder="name@example.com"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      className="py-3 rounded-3 border-secondary"
-                      style={{ background: 'rgba(255,255,255,0.03)', color: 'white' }}
+                      {...register("email")}
+                      className="form-control py-3 rounded-3 border-secondary"
                     />
-                  </Form.Group>
-                  <Form.Group className="mb-4">
+                    {errors.email && <p className="text-danger small mt-1">{errors.email.message}</p>}
+                  </div>
+                  <div className="mb-4">
                     <div className="d-flex justify-content-between">
-                      <Form.Label className="fw-bold text-white-50 small text-uppercase tracking-wider">Password</Form.Label>
+                      <label className="form-label fw-bold text-white-50 small text-uppercase tracking-wider">Password</label>
                       <a href="#" className="text-warning text-decoration-none small">Forgot?</a>
                     </div>
-                    <Form.Control 
-                      type="password" 
-                      name="password"
+                    <input
+                      type="password"
                       placeholder="Enter your password"
-                      value={formData.password}
-                      onChange={handleChange}
-                      required
-                      className="py-3 rounded-3 border-secondary"
-                      style={{ background: 'rgba(255,255,255,0.03)', color: 'white' }}
+                      {...register("password")}
+                      className="form-control py-3 rounded-3 border-secondary"
                     />
-                  </Form.Group>
-                  <Button variant="warning" type="submit" className="w-100 fw-bold py-3 rounded-pill mt-4 text-dark shadow-sm">
+                    {errors.password && <p className="text-danger small mt-1">{errors.password.message}</p>}
+                  </div>
+                  <button type="submit" className="btn btn-warning w-100 fw-bold py-3 rounded-pill mt-4 text-dark shadow-sm">
                     Access Dashboard
-                  </Button>
-                </Form>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <Footer />
     </div>
   );

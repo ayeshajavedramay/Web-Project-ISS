@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Admin_navbar from "./Admin_navbar";
 import Footer from "./Footer";
 import { Container, Card, Form, Button, Row, Col } from 'react-bootstrap';
+import axios from 'axios';
 
 function Add_product() {
   const [formData, setFormData] = useState({
@@ -18,11 +19,18 @@ function Add_product() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Adding Product:", formData);
-    alert("Product added successfully!");
-    setFormData({ name: "", category: "", price: "", stock: "", description: "", imageUrl: "" });
+    try {
+      // Send formData directly (no complex payload wrapping or parsing)
+      await axios.post('https://iss.site.je/Database/addproduct_process.php', formData);
+      alert("Product added successfully!");
+      setFormData({ name: "", category: "", price: "", stock: "", description: "", imageUrl: "" });
+    }
+    catch (error) {
+      console.error(error);
+      alert("Failed to add product.");
+    }
   };
 
   return (

@@ -1,5 +1,3 @@
-import { Container, Row, Col, Card } from 'react-bootstrap';
-
 function Testimonials() {
   const reviews = [
     {
@@ -27,31 +25,31 @@ function Testimonials() {
       {/* Decorative background element */}
       <div className="position-absolute rounded-circle" style={{ width: '500px', height: '500px', background: 'radial-gradient(circle, rgba(252,163,17,0.1) 0%, rgba(10,14,23,0) 70%)', top: '-100px', right: '-100px', pointerEvents: 'none' }}></div>
       
-      <Container className="py-5 position-relative" style={{ zIndex: 1 }}>
+      <div className="container py-5 position-relative" style={{ zIndex: 1 }}>
         <div className="text-center mb-5 fade-in-up">
           <span className="badge bg-warning text-dark px-3 py-2 mb-3 rounded-pill fw-bold text-uppercase tracking-widest">Testimonials</span>
           <h2 className="display-4 fw-bolder text-white mb-3">What Our Clients Say</h2>
           <div className="mx-auto" style={{ height: '4px', width: '60px', backgroundColor: 'var(--primary-color)', borderRadius: '2px' }}></div>
         </div>
 
-        <Row className="justify-content-center">
+        <div className="row justify-content-center">
           {reviews.map((review, idx) => (
-            <Col lg={4} md={6} className={`mb-4 fade-in-up delay-${idx % 3}`} key={idx}>
-              <Card className="h-100 rounded-4 border-0 p-3 shadow-lg" style={{ backgroundColor: '#1a2639' }}>
-                <Card.Body>
+            <div className={`col-lg-4 col-md-6 mb-4 fade-in-up delay-${idx % 3}`} key={idx}>
+              <div className="card h-100 glass-card rounded-4 border-0 p-3 shadow-lg">
+                <div className="card-body">
                   <div className="mb-4 text-warning fs-3">"</div>
-                  <Card.Text className="text-white-50 fst-italic mb-4" style={{ minHeight: '80px' }}>
+                  <p className="card-text text-white-50 fst-italic mb-4" style={{ minHeight: '80px' }}>
                     {review.quote}
-                  </Card.Text>
+                  </p>
                   <div className="mb-2">{review.rating}</div>
-                  <Card.Title className="fw-bolder text-white fs-5 m-0">{review.author}</Card.Title>
+                  <h5 className="card-title fw-bolder text-white fs-5 m-0">{review.author}</h5>
                   <small className="text-warning fw-bold">{review.role}</small>
-                </Card.Body>
-              </Card>
-            </Col>
+                </div>
+              </div>
+            </div>
           ))}
-        </Row>
-      </Container>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,26 +1,32 @@
 import Navbar from "./Navbar";
 import Footer from "./Footer";
-import { Container, Row, Col } from 'react-bootstrap';
 import aboutImg from '../assets/images/about_image.png';
+import { useEffect } from "react";
+
 
 function About() {
+  useEffect(() => {
+    document.title = "About";
+  }, []);
+
+
   return (
     <div className="d-flex flex-column min-vh-100" style={{ backgroundColor: 'var(--bg-dark)' }}>
       <Navbar />
-      <Container className="flex-grow-1 py-5 fade-in-up">
-        <Row className="align-items-center mb-5">
-          <Col lg={6} className="mb-4 mb-lg-0">
+      <div className="container flex-grow-1 py-5 fade-in-up">
+        <div className="row align-items-center mb-5">
+          <div className="col-lg-6 mb-4 mb-lg-0">
             <div className="position-relative">
               <div className="position-absolute top-0 start-0 w-100 h-100 bg-warning rounded-4" style={{ transform: 'translate(-15px, 15px)', zIndex: 0 }}></div>
-              <img 
-                src={aboutImg} 
-                alt="About ISS" 
+              <img
+                src={aboutImg}
+                alt="About ISS"
                 className="img-fluid rounded-4 shadow-lg position-relative"
                 style={{ zIndex: 1 }}
               />
             </div>
-          </Col>
-          <Col lg={6} className="ps-lg-5">
+          </div>
+          <div className="col-lg-6 ps-lg-5">
             <h2 className="display-5 fw-bolder text-white mb-4">About International Safety Solution</h2>
             <div className="mb-4" style={{ height: '4px', width: '60px', backgroundColor: 'var(--primary-color)', borderRadius: '2px' }}></div>
             <p className="lead text-white-50 mb-4">
@@ -39,9 +45,9 @@ function About() {
                 <p className="text-white-50 text-uppercase tracking-wider small fw-bold">Products Sold</p>
               </div>
             </div>
-          </Col>
-        </Row>
-      </Container>
+          </div>
+        </div>
+      </div>
       <Footer />
     </div>
   );
